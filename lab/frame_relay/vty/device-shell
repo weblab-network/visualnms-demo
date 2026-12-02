@@ -1,0 +1,22 @@
+#!/bin/sh
+# OpenSSH passes remote commands with -c. Only interactive device sessions are allowed.
+set -eu
+if [ "$#" -ne 0 ] || ! [ -t 0 ] || ! [ -t 1 ]; then
+    echo 'An interactive device terminal is required.' >&2
+    exit 1
+fi
+cd /
+if ! [ -f /run/visualnms-vty/maintenance-enabled ]; then
+    echo 'Maintenance access is disabled.' >&2
+    exit 1
+fi
+# Keep the unprivileged login process as an identifiable parent even when doas
+# starts ll2sh as root. Downgrading revokes this entire device terminal session.
+status=0
+if [ -x /usr/local/bin/ll2sh ]; then
+    /usr/bin/doas -n /usr/local/libexec/ll2s-shell || status=$?
+else
+    /usr/bin/env -i HOME=/var/empty USER=visualnms LOGNAME=visualnms PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+        TERM=xterm VTYSH_PAGER=/bin/cat LESSSECURE=1 /usr/bin/vtysh -H /dev/null || status=$?
+fi
+exit "$status"

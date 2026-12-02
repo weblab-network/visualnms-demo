@@ -1,0 +1,27 @@
+name: Check VisualNMS campus
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  campus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-aiohttp python3-asyncssh snmp
+      - name: Fetch pinned VisualNMS runtime
+        run: /usr/bin/python3 lab/frame_relay/monitor_source.py
+      - name: Run campus unit tests
+        run: /usr/bin/python3 -m unittest discover -s lab/frame_relay -v
+      - name: Exercise the serial WAN and PVC recovery
+        run: |
+          sudo modprobe tun
+          image=$(/usr/bin/python3 -c 'import sys; sys.path.insert(0,"lab/frame_relay"); from demo import FRR; print(FRR)')
+          docker pull "$image"
+          sudo /usr/bin/python3 lab/frame_relay/verify.py --frr-image "$image" --check-peer-loss

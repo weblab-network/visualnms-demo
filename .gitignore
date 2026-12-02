@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+/config/
+/.env
+.venv/
+node_modules/
+/.deps/
