@@ -6,7 +6,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM = 'https://github.com/weblab-network/visualnms.git'
-REVISION = '393b0cc4f97db3e54e1368c0c43538559b6faedd'
+REVISION = 'f7259f283dc45223611b7e830c2ea40233e373a5'
 
 
 def source():

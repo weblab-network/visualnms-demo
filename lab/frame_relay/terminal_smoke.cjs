@@ -77,6 +77,15 @@ async function openSession(page, node, protocol, login, mode) {
   await screenContains(panel, node.kind === 'switch'
     ? /show version[\s\S]*LL2S\s+\S+[\s\S]*Linux Layer 2 Switch/i
     : /show version[\s\S]*FRRouting\s+\d/i);
+  if (node.name === 'R7' || node.name === 'Internet') {
+    await command(page, 'show bgp ipv4 unicast');
+    await screenContains(panel, /198\.18\.0\.53\/32/);
+    await screenContains(panel, /10\.89\.1\.0\/24/);
+  }
+  if (node.name === 'R7') {
+    await command(page, 'show interface serial0');
+    await screenContains(panel, /Interface serial0 is up/i);
+  }
   return {panel, socket};
 }
 

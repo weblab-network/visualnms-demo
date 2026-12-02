@@ -11,14 +11,14 @@ sudo apt-get install git make iproute2 iputils-ping util-linux snmp python3-aioh
 sudo modprobe tun
 sudo modprobe openvswitch
 sudo modprobe vrf
-sudo make up
+sudo make demo
 ```
 
 Leave the command running. After the launcher reports the viewer is ready, open [the campus map](http://127.0.0.1:18769/). First startup fetches three public images and waits for IS-IS and the switch tree to converge. The demo generates its own read-only SNMP community and inventory for each run.
 
-`sudo make demo` starts the same campus. For a different port, use `sudo make demo DEMO_PORT=18770`. For a remote Linux host, forward the port with `ssh -N -L 18769:127.0.0.1:18769 user@your-host` and open the same URL locally. Press **Ctrl+C in the launcher terminal** to remove this run's containers, volumes, network and temporary files. The cached images can be reused for the next run. For physical devices, build the [standalone VisualNMS monitor](https://github.com/weblab-network/visualnms).
+For a different port, use `sudo make demo DEMO_PORT=18770`. For a remote Linux host, forward the port with `ssh -N -L 18769:127.0.0.1:18769 user@your-host` and open the same URL locally. Press **Ctrl+C in the launcher terminal** to remove this run's containers, volumes, network and temporary files. The cached images can be reused for the next run. For physical devices, build the [standalone VisualNMS monitor](https://github.com/weblab-network/visualnms).
 
-For a build ahead of time, run `make build` with Docker access. That caches the pinned VisualNMS runtime, fetches the three demo images and builds local FRR/LL2S image layers with the SSH and Telnet server packages. Allow Internet access for the first image build. Use `make demo-images` to prepare only the demo dependencies. The demo launcher runs on the Linux host so it can enter the disposable device namespaces. The browser-facing viewer serves on loopback as the unprivileged nobody user. Docker Desktop and remote Docker daemons cannot supply these same host namespaces.
+For a build ahead of time, run `make demo-images` with Docker access. That caches the pinned VisualNMS runtime, fetches the three demo images and builds local FRR/LL2S image layers with the SSH and Telnet server packages. Allow Internet access for the first image build. The demo launcher runs on the Linux host so it can enter the disposable device namespaces. The browser-facing viewer serves on loopback as the unprivileged nobody user. Docker Desktop and remote Docker daemons cannot supply these same host namespaces.
 
 ## Open a device terminal
 
@@ -30,7 +30,7 @@ Select a router or switch in the web UI and choose **SSH** or **Telnet**. Sign i
 
 The demo starts in **read-only** mode. The visitor account offers a limited set of operational `show` commands. Type `help` to list the available commands for the current device. Share this account with people exploring the campus.
 
-**Full** mode enables a separate maintenance login with native FRR or LL2S configuration commands. The visitor account keeps its read-only permissions. Use `sudo make demo-login ROLE=observer` to retrieve the visitor login in either mode. To start directly in maintenance mode, use `sudo make demo DEMO_ACCESS=full` or `sudo make up DEMO_ACCESS=full`. Both launch commands also accept `DEMO_ACCESS=read-only`.
+**Full** mode enables a separate maintenance login with native FRR or LL2S configuration commands. The visitor account keeps its read-only permissions. Use `sudo make demo-login ROLE=observer` to retrieve the visitor login in either mode. To start directly in maintenance mode, use `sudo make demo DEMO_ACCESS=full`. The launcher also accepts `DEMO_ACCESS=read-only`.
 
 To change a running campus, run `sudo make demo-access MODE=full`, then `sudo make demo-login` to retrieve the maintenance login. When finished, run `sudo make demo-access MODE=read-only`. This closes existing maintenance sessions and disables the maintenance login. The topology and device configuration survive the mode change. For an alternate port add `DEMO_PORT=18770` to each command. The launcher generates credentials for each new campus and removes them at shutdown.
 
